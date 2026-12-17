@@ -37,7 +37,7 @@ function loadDotEnv(file) {
 function envConfig() {
   loadDotEnv(path.join(__dirname, ".env"));
   return {
-    host: process.env.HOST || "127.0.0.1",
+    host: process.env.HOST || "0.0.0.0",
     port: Number(process.env.PORT || process.env.PROXY_PORT || 8788),
     kiroBin:
       process.env.KIRO_BIN ||
@@ -590,7 +590,7 @@ async function readJsonBody(req, limit) {
 
 export function createProxyServer(rawConfig = {}) {
   const cfg = {
-    host: "127.0.0.1",
+    host: "0.0.0.0",
     port: 8788,
     kiroBin: path.join(os.homedir(), ".local", "bin", "kiro-cli"),
     workdir: path.join(os.tmpdir(), "kiro-proxy-workspace"),
@@ -928,7 +928,10 @@ export function createProxyServer(rawConfig = {}) {
   return server;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  fs.realpathSync(path.resolve(process.argv[1])) ===
+    fs.realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const cfg = envConfig();
   const server = createProxyServer(cfg);

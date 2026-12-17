@@ -30,7 +30,7 @@ cp .env.example .env
 npm start
 ```
 
-Server starts on `http://127.0.0.1:8788`.
+Server starts on `http://0.0.0.0:8788`, so another PC can reach it over the network.
 
 If `PROXY_API_KEYS` is empty, the server generates `api-keys.json` on first start (mode `0600`, gitignored):
 
@@ -44,6 +44,43 @@ Run the test suite with a fake Kiro binary (no credits consumed):
 ```bash
 npm test
 ```
+
+## Connecting from another PC
+
+Another PC sends instructions to this machine over HTTP; this machine runs Kiro and returns the answer in the same HTTP response to the sending PC.
+
+1. On this machine, find its reachable IP:
+   ```bash
+   hostname -I
+   curl -s https://api.ipify.org   # public IP (if the machine is behind NAT/cloud)
+   ```
+2. Make sure TCP port `8788` is reachable from the other PC (cloud security group / firewall / NAT port forwarding). Test from the other PC:
+   ```bash
+   curl http://<SERVER_IP>:8788/health
+   ```
+3. From the other PC, send a prompt with the API key:
+   ```bash
+   curl -X POST http://<SERVER_IP>:8788/v1/prompt \
+     -H "Authorization: Bearer YOUR_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"prompt": "Reply with exactly: REMOTE_OK"}'
+   ```
+   Or use the included client:
+   ```bash
+   KIRO_PROXY_URL=http://<SERVER_IP>:8788 \
+   KIRO_PROXY_KEY=YOUR_KEY \
+   node examples/client.mjs "Summarize the release notes"
+   ```
+   Add `--stream` to print deltas as they arrive, or `--model claude-haiku-5.5` to choose a model.
+
+The sending PC only needs the base URL (`http://<SERVER_IP>:8788`), the API key, and the request format. Kiro credentials stay on this machine. If the machine is only reachable privately, use a VPN or an SSH tunnel from the sending PC:
+
+```bash
+ssh -L 8788:127.0.0.1:8788 ubuntu@<SERVER_IP>
+# then use http://127.0.0.1:8788 on the sending PC
+```
+
+The proxy speaks plain HTTP; if it is exposed to the public internet, put it behind a TLS reverse proxy (Caddy/Nginx) or restrict access with a firewall/VPN.
 
 ## Credentials needed
 
@@ -105,7 +142,7 @@ Notes:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HOST` | `127.0.0.1` | Bind address |
+| `HOST` | `0.0.0.0` | Bind address (all interfaces so remote PCs can connect) |
 | `PORT` | `8788` | Listen port |
 | `PROXY_API_KEYS` | _(empty)_ | Comma-separated `name:key` client keys; empty uses `api-keys.json` |
 | `KEYS_FILE` | `./api-keys.json` | Auto-generated keys file path |
