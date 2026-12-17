@@ -1,0 +1,15 @@
+{
+  "name": "kiro-proxy",
+  "version": "1.0.0",
+  "description": "HTTP proxy that forwards prompts and instructions to a Kiro CLI account",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

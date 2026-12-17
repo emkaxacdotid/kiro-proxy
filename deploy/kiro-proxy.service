@@ -1,0 +1,15 @@
+[Unit]
+Description=Kiro Proxy
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/kiro-proxy
+EnvironmentFile=/opt/kiro-proxy/.env
+ExecStart=/usr/bin/env node /opt/kiro-proxy/server.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
